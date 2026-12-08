@@ -30,6 +30,10 @@ jobs:
 
       - name: Build APK with Buildozer
         run: |
+          export ANDROIDSDK="/usr/local/lib/android/sdk"
+          export ANDROIDNDK="/usr/local/lib/android/sdk/ndk/25.2.9519653"
+          export ANDROIDAPI="33"
+          export ANDROIDMINAPI="21"
           buildozer android debug
 
       - name: Upload APK
