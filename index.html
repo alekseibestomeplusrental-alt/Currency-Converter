@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Конвертер Валют</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary: #2196F3;
+            --input-bg: #f9f9f9;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #666;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background-color: var(--input-bg);
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        button:active {
+            background-color: #1976D2;
+        }
+        .result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+            padding: 16px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            display: none;
+            word-wrap: break-word;
+        }
+        .status {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>💱 Конвертер Валют</h1>
+
+        <div class="form-group">
+            <label>Сумма</label>
+            <input type="number" id="amount" value="1" placeholder="Введите сумму">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Из</label>
+                <select id="fromCurrency">
+                    <option value="USD">USD 🇺🇸</option>
+                    <option value="EUR">EUR 🇪🇺</option>
+                    <option value="TRY">TRY 🇹🇷</option>
+                    <option value="RUB">RUB 🇷🇺</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>В</label>
+                <select id="toCurrency">
+                    <option value="TRY">TRY 🇹🇷</option>
+                    <option value="USD">USD 🇺🇸</option>
+                    <option value="EUR">EUR 🇪🇺</option>
+                    <option value="RUB">RUB 🇷🇺</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="convert()">Конвертировать</button>
+        
+        <div class="result" id="result"></div>
+        <div class="status" id="status">Загрузка курсов...</div>
+    </div>
+
+    <script>
+        let rates = {};
+
+        async function loadRates() {
+            try {
+                // Используем открытый API для получения актуальных курсов
+                const response = await fetch('https://open.er-api.com/v6/latest/USD');
+                const data = await response.json();
+                if (data && data.rates) {
+                    rates = data.rates;
+                    document.getElementById('status').innerText = `✅ Курсы обновлены: ${new Date().toLocaleTimeString()}`;
+                }
+            } catch (error) {
+                document.getElementById('status').innerText = '❌ Ошибка загрузки курсов (проверьте интернет)';
+            }
+        }
+
+        function convert() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+            const resultDiv = document.getElementById('result');
+
+            if (isNaN(amount)) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerText = 'Введите корректную сумму';
+                return;
+            }
+
+            if (Object.keys(rates).length === 0) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerText = 'Подождите, курсы еще загружаются...';
+                return;
+            }
+
+            let inUsd = from === 'USD' ? amount : amount / rates[from];
+            let finalResult = to === 'USD' ? inUsd : inUsd * rates[to];
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerText = `${amount.toLocaleString()} ${from} = ${finalResult.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${to}`;
+        }
+
+        loadRates();
+    </script>
+</body>
+</html>
